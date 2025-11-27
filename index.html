@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Download Scenarios Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background-color: #f5f5f5;
+        margin: 0;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 20px;
+      }
+
+      .description {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        border-left: 4px solid #2196f3;
+      }
+
+      .description h2 {
+        margin-top: 0;
+        color: #1976d2;
+      }
+
+      .description p {
+        margin: 10px 0;
+        line-height: 1.6;
+        color: #555;
+      }
+
+      .download-section {
+        margin-top: 20px;
+        padding: 20px;
+        border-radius: 8px;
+        background-color: #e3f2fd;
+        border: 1px solid #90caf9;
+      }
+
+      .download-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 12px;
+      }
+
+      .download-card {
+        flex: 1 1 260px;
+        min-width: 240px;
+        background-color: #ffffff;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        padding: 16px;
+      }
+
+      .download-card h3 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        font-size: 16px;
+        color: #333;
+      }
+
+      .download-card p {
+        margin-top: 0;
+        margin-bottom: 12px;
+        font-size: 14px;
+        color: #555;
+      }
+
+      .download-card button,
+      .download-card a {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 4px;
+        border: none;
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        color: #ffffff;
+        font-size: 13px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .download-card button:hover,
+      .download-card a:hover {
+        box-shadow: 0 4px 10px rgba(33, 150, 243, 0.3);
+        transform: translateY(-1px);
+      }
+
+      .upload-section {
+        margin-top: 32px;
+        margin-bottom: 24px;
+        padding: 16px 20px;
+        border-radius: 8px;
+        background-color: #fafafa;
+        border: 1px dashed #bdbdbd;
+      }
+
+      .upload-label {
+        display: inline-block;
+        margin-bottom: 12px;
+        font-weight: bold;
+        color: #424242;
+      }
+
+      input[type="file"] {
+        display: block;
+        margin-bottom: 8px;
+      }
+
+      .hint {
+        font-size: 13px;
+        color: #757575;
+      }
+
+      .metadata-summary {
+        margin-top: 12px;
+        font-size: 14px;
+        color: #424242;
+      }
+
+      .metadata-summary span {
+        font-weight: bold;
+      }
+
+      .metadata-table-wrapper {
+        margin-top: 24px;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e0e0e0;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background-color: #f5f5f5;
+        font-weight: 600;
+        color: #424242;
+      }
+
+      tr:nth-child(even) td {
+        background-color: #fafafa;
+      }
+
+      .empty-state {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: 6px;
+        background-color: #fffde7;
+        border: 1px solid #fff59d;
+        color: #827717;
+        font-size: 14px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        background-color: #e3f2fd;
+        color: #1565c0;
+      }
+
+      .badge-fallback {
+        background-color: #fce4ec;
+        color: #ad1457;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>File Download Scenarios</h1>
+
+      <div class="description">
+        <h2>Overview</h2>
+        <p>
+          This page exercises a variety of ways a web page can trigger file
+          downloads. Use it to test download interception behavior.
+        </p>
+      </div>
+
+      <div class="download-section">
+        <h2>Download Scenarios</h2>
+        <p>
+          Use these examples to exercise different ways a page can trigger file
+          downloads.
+        </p>
+        <div class="download-grid">
+          <div class="download-card">
+            <h3>Anchor with download attribute (data URL)</h3>
+            <p>
+              Uses an <code>&lt;a&gt;</code> tag with a data URL and the
+              <code>download</code> attribute.
+            </p>
+            <a id="dataUrlDownloadLink" href="#" download="data-url-example.txt"
+              >Download via data URL</a
+            >
+          </div>
+          <div class="download-card">
+            <h3>Programmatic Blob download</h3>
+            <p>
+              Creates a Blob in JavaScript, attaches it to a temporary link, and
+              clicks it.
+            </p>
+            <button type="button" onclick="triggerBlobDownload()">
+              Trigger Blob download
+            </button>
+          </div>
+          <div class="download-card">
+            <h3>Open file in a new tab</h3>
+            <p>
+              Opens a file URL in a new tab. Depending on the browser this may
+              display inline or download.
+            </p>
+            <button type="button" onclick="openDownloadInNewTab()">
+              Open in new tab
+            </button>
+          </div>
+          <div class="download-card">
+            <h3>Hidden iframe download</h3>
+            <p>
+              Sets the <code>src</code> of a hidden iframe to a file URL to
+              trigger a background download.
+            </p>
+            <button type="button" onclick="triggerIframeDownload()">
+              Trigger iframe download
+            </button>
+            <iframe id="hiddenDownloadFrame" style="display: none"></iframe>
+          </div>
+          <div class="download-card">
+            <h3>Fetch with Content-Disposition header</h3>
+            <p>
+              Uses <code>fetch</code> to request a resource that includes a
+              <code>Content-Disposition</code> header, then saves it as a
+              downloaded file.
+            </p>
+            <button type="button" onclick="fetchWithContentDisposition()">
+              Fetch with Content-Disposition
+            </button>
+          </div>
+          <div class="download-card">
+            <h3>XMLHttpRequest download</h3>
+            <p>
+              Uses <code>XMLHttpRequest</code> to fetch a file with progress
+              tracking, then triggers download via Blob.
+            </p>
+            <button type="button" onclick="triggerXHRDownload()">
+              Trigger XHR download
+            </button>
+          </div>
+          <div class="download-card">
+            <h3>Fetch base64-encoded API response</h3>
+            <p>
+              Calls a public API that returns base64-encoded file content,
+              decodes it, and triggers a download.
+            </p>
+            <button type="button" onclick="fetchBase64EncodedApiResponse()">
+              Fetch base64-encoded response
+            </button>
+          </div>
+          <div class="download-card">
+            <h3>window.location.replace download</h3>
+            <p>
+              Navigates the current page to a download URL using
+              <code>window.location.replace()</code>.
+            </p>
+            <button type="button" onclick="triggerLocationReplaceDownload()">
+              Replace with download URL
+            </button>
+          </div>
+          <div class="download-card">
+            <h3>Embedded external download page (iframe)</h3>
+            <p>
+              Embeds an external download page in an iframe for testing
+              iframe-based downloads.
+            </p>
+            <div
+              id="embeddedDownloadIframeContainer"
+              style="
+                margin-top: 12px;
+                width: 100%;
+                aspect-ratio: 4 / 3;
+                border: 1px solid #e0e0e0;
+                border-radius: 4px;
+                overflow: hidden;
+              "
+            >
+              <iframe
+                id="embeddedDownloadIframe"
+                src="https://www.selenium.dev/selenium/web/downloads/download.html"
+                style="width: 100%; height: 100%; border: none"
+                title="Embedded Selenium download page"
+              ></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="description">
+        <h2>File Upload Metadata Test</h2>
+        <p>
+          This section lets you upload one or more files and then inspects the
+          metadata that the browser exposes via the File API.
+        </p>
+        <p><strong>Expected behavior:</strong></p>
+        <ul>
+          <li>Selecting file(s) populates the table with one row per file.</li>
+          <li>
+            Each row shows the file name, MIME type, size in bytes and
+            kilobytes, and the last modified timestamp.
+          </li>
+          <li>
+            The summary text above the table updates with the total number of
+            files and combined size.
+          </li>
+          <li>
+            Clearing the selection (or cancelling the picker) removes all
+            metadata rows and shows the empty state message.
+          </li>
+        </ul>
+      </div>
+
+      <div class="upload-section">
+        <label for="fileUploadInput" class="upload-label"
+          >Choose file(s) to inspect</label
+        >
+        <input id="fileUploadInput" type="file" multiple />
+        <div class="hint">
+          This uses the browser's <code>File</code> and
+          <code>FileList</code> APIs only; the files are never uploaded to a
+          server.
+        </div>
+        <div id="metadataSummary" class="metadata-summary">
+          No files selected yet.
+        </div>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        No file metadata to display. Use the file picker above to select one or
+        more files.
+      </div>
+
+      <div
+        id="metadataTableWrapper"
+        class="metadata-table-wrapper"
+        style="display: none"
+      >
+        <table aria-label="Selected file metadata">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>File name</th>
+              <th>Type</th>
+              <th>Size</th>
+              <th>Last modified</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="metadataTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      // --- Download scenario helpers ---
+      const remoteDownloadUrl =
+        "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf";
+      const contentDispositionDownloadUrl =
+        "https://httpbin.org/response-headers?Content-Disposition=attachment%3B%20filename%3D%22content-disposition-example.txt%22&Content-Type=text/plain";
+      const githubBase64ContentUrl =
+        "https://api.github.com/repos/py-pdf/sample-files/contents/001-trivial/minimal-document.pdf";
+
+      function initializeDataUrlDownloadLink() {
+        const link = document.getElementById("dataUrlDownloadLink");
+        if (!link) {
+          return;
+        }
+
+        const content =
+          "This file was generated from a data URL for download testing.\nTimestamp: " +
+          new Date().toISOString();
+        const encodedContent = encodeURIComponent(content);
+        link.href = `data:text/plain;charset=utf-8,${encodedContent}`;
+      }
+
+      function triggerBlobDownload() {
+        const blobContent =
+          "This file was generated from a Blob for download testing.\nTimestamp: " +
+          new Date().toISOString();
+        const blob = new Blob([blobContent], {
+          type: "text/plain;charset=utf-8",
+        });
+        const objectUrl = URL.createObjectURL(blob);
+
+        const tempLink = document.createElement("a");
+        tempLink.href = objectUrl;
+        tempLink.download = "blob-download-example.txt";
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+
+        URL.revokeObjectURL(objectUrl);
+      }
+
+      function openDownloadInNewTab() {
+        window.open(remoteDownloadUrl, "_blank", "noopener");
+      }
+
+      function triggerIframeDownload() {
+        const iframe = document.getElementById("hiddenDownloadFrame");
+        if (!iframe) {
+          return;
+        }
+
+        iframe.src = remoteDownloadUrl;
+      }
+
+      async function fetchWithContentDisposition() {
+        try {
+          const response = await fetch(contentDispositionDownloadUrl);
+          if (!response.ok) {
+            throw new Error(
+              "Failed to fetch file with Content-Disposition. Status: " +
+                response.status
+            );
+          }
+
+          const blob = await response.blob();
+          const objectUrl = URL.createObjectURL(blob);
+
+          const tempLink = document.createElement("a");
+          tempLink.href = objectUrl;
+          tempLink.download = "content-disposition-example.txt";
+          document.body.appendChild(tempLink);
+          tempLink.click();
+          document.body.removeChild(tempLink);
+
+          URL.revokeObjectURL(objectUrl);
+        } catch (error) {
+          console.error("Error during fetch with Content-Disposition:", error);
+        }
+      }
+
+      function triggerXHRDownload() {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", remoteDownloadUrl, true);
+        xhr.responseType = "blob";
+
+        xhr.onload = function () {
+          if (xhr.status === 200) {
+            const blob = xhr.response;
+            const objectUrl = URL.createObjectURL(blob);
+
+            const tempLink = document.createElement("a");
+            tempLink.href = objectUrl;
+            tempLink.download = "xhr-download-example.pdf";
+            document.body.appendChild(tempLink);
+            tempLink.click();
+            document.body.removeChild(tempLink);
+
+            URL.revokeObjectURL(objectUrl);
+          } else {
+            console.error("XHR download failed with status:", xhr.status);
+          }
+        };
+
+        xhr.onerror = function () {
+          console.error("XHR download error occurred");
+        };
+
+        xhr.send();
+      }
+
+      async function fetchBase64EncodedApiResponse() {
+        try {
+          const response = await fetch(githubBase64ContentUrl);
+          if (!response.ok) {
+            throw new Error(
+              "Failed to fetch base64-encoded API response. Status: " +
+                response.status
+            );
+          }
+
+          const jsonResponse = await response.json();
+          const encoding = jsonResponse.encoding;
+          const base64Content = jsonResponse.content;
+
+          if (encoding !== "base64" || !base64Content) {
+            throw new Error(
+              "API response did not contain expected base64-encoded content."
+            );
+          }
+
+          const cleanedBase64Content = base64Content.replace(/\n/g, "");
+          const binaryString = atob(cleanedBase64Content);
+          const byteValues = Array.from(binaryString, (character) =>
+            character.charCodeAt(0)
+          );
+          const byteArray = new Uint8Array(byteValues);
+
+          const blob = new Blob([byteArray], {
+            type: "application/pdf",
+          });
+          const objectUrl = URL.createObjectURL(blob);
+
+          const tempLink = document.createElement("a");
+          tempLink.href = objectUrl;
+          tempLink.download = jsonResponse.name || "sample.pdf";
+          document.body.appendChild(tempLink);
+          tempLink.click();
+          document.body.removeChild(tempLink);
+
+          URL.revokeObjectURL(objectUrl);
+        } catch (error) {
+          console.error("Error fetching base64-encoded API response:", error);
+        }
+      }
+
+      function triggerLocationReplaceDownload() {
+        window.location.replace(remoteDownloadUrl);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        initializeDataUrlDownloadLink();
+      });
+    </script>
+    <script>
+      const fileUploadInput = document.getElementById("fileUploadInput");
+      const metadataSummaryElement = document.getElementById("metadataSummary");
+      const emptyStateElement = document.getElementById("emptyState");
+      const metadataTableWrapperElement = document.getElementById(
+        "metadataTableWrapper"
+      );
+      const metadataTableBodyElement =
+        document.getElementById("metadataTableBody");
+      let currentFiles = [];
+
+      const formatBytes = (byteCount) => {
+        if (!Number.isFinite(byteCount) || byteCount < 0) {
+          return "Unknown size";
+        }
+
+        const kilobytes = byteCount / 1024;
+        const roundedKilobytes = kilobytes.toFixed(1);
+
+        return `${byteCount.toLocaleString()} bytes (${roundedKilobytes} KB)`;
+      };
+
+      const formatDate = (timestamp) => {
+        if (!timestamp) {
+          return '<span class="badge badge-fallback">No lastModified value</span>';
+        }
+
+        const date = new Date(timestamp);
+
+        if (Number.isNaN(date.getTime())) {
+          return '<span class="badge badge-fallback">Invalid date</span>';
+        }
+
+        return `${date.toLocaleString()} <span class="badge">timestamp: ${timestamp}</span>`;
+      };
+
+      const updateEmptyStateVisibility = (hasFiles) => {
+        if (hasFiles) {
+          emptyStateElement.style.display = "none";
+          metadataTableWrapperElement.style.display = "block";
+        } else {
+          emptyStateElement.style.display = "block";
+          metadataTableWrapperElement.style.display = "none";
+        }
+      };
+
+      const renderFileMetadata = (fileList) => {
+        const filesArray = Array.from(fileList || []);
+        currentFiles = filesArray;
+
+        if (filesArray.length === 0) {
+          metadataTableBodyElement.innerHTML = "";
+          metadataSummaryElement.textContent = "No files selected yet.";
+          updateEmptyStateVisibility(false);
+          return;
+        }
+
+        let totalBytes = 0;
+
+        const tableRowsHtml = filesArray
+          .map((file, fileIndex) => {
+            totalBytes += file.size || 0;
+
+            console.log("file", file);
+
+            const safeType =
+              file.type && file.type.trim().length > 0
+                ? file.type
+                : "Unknown (no MIME type)";
+
+            const sizeLabel = formatBytes(file.size);
+            const lastModifiedLabel = formatDate(file.lastModified);
+
+            const indexLabel = fileIndex + 1;
+
+            return `
+                    <tr data-file-index="${indexLabel}">
+                        <td>${indexLabel}</td>
+                        <td>${file.name}</td>
+                        <td>${safeType}</td>
+                        <td>${sizeLabel}</td>
+                        <td>${lastModifiedLabel}</td>
+                        <td>
+                          <button
+                            type="button"
+                            class="download-button"
+                            data-file-index="${indexLabel}"
+                          >
+                            Download
+                          </button>
+                        </td>
+                    </tr>
+                `;
+          })
+          .join("");
+
+        metadataTableBodyElement.innerHTML = tableRowsHtml;
+
+        const totalSizeLabel = formatBytes(totalBytes);
+        const pluralSuffix = filesArray.length === 1 ? "" : "s";
+
+        metadataSummaryElement.textContent = `Selected ${filesArray.length} file${pluralSuffix}, total size ${totalSizeLabel}.`;
+
+        updateEmptyStateVisibility(true);
+      };
+
+      fileUploadInput.addEventListener("change", (changeEvent) => {
+        const selectedFiles = changeEvent.target.files;
+        renderFileMetadata(selectedFiles);
+      });
+
+      const triggerFileDownload = (selectedFile) => {
+        if (!selectedFile) {
+          return;
+        }
+
+        const objectUrl = URL.createObjectURL(selectedFile);
+        const temporaryLink = document.createElement("a");
+
+        temporaryLink.href = objectUrl;
+        temporaryLink.download = selectedFile.name || "downloaded-file";
+        document.body.appendChild(temporaryLink);
+        temporaryLink.click();
+        document.body.removeChild(temporaryLink);
+
+        setTimeout(() => {
+          URL.revokeObjectURL(objectUrl);
+        }, 0);
+      };
+
+      metadataTableBodyElement.addEventListener("click", (clickEvent) => {
+        const clickedElement = clickEvent.target;
+
+        if (
+          !(clickedElement instanceof HTMLElement) ||
+          !clickedElement.classList.contains("download-button")
+        ) {
+          return;
+        }
+
+        const fileIndexAttribute =
+          clickedElement.getAttribute("data-file-index");
+        const fileIndexNumber = fileIndexAttribute
+          ? parseInt(fileIndexAttribute, 10)
+          : NaN;
+
+        if (Number.isNaN(fileIndexNumber) || fileIndexNumber <= 0) {
+          return;
+        }
+
+        const fileArrayIndex = fileIndexNumber - 1;
+        const selectedFile = currentFiles[fileArrayIndex];
+
+        triggerFileDownload(selectedFile);
+      });
+    </script>
+  </body>
+</html>
