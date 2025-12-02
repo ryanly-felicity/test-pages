@@ -253,6 +253,17 @@
             </button>
           </div>
           <div class="download-card">
+            <h3>Fetch with Content-Disposition header</h3>
+            <p>
+              Uses <code>fetch</code> to request a resource with
+              Access-Control-Allow-Origin unset. This should fail on any modern
+              browser.
+            </p>
+            <button type="button" onclick="fetchWithContentDispositionCors()">
+              Fetch with Content-Disposition CORS
+            </button>
+          </div>
+          <div class="download-card">
             <h3>XMLHttpRequest download</h3>
             <p>
               Uses <code>XMLHttpRequest</code> to fetch a file with progress
@@ -379,8 +390,8 @@
       // --- Download scenario helpers ---
       const remoteDownloadUrl =
         "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf";
-      // const contentDispositionDownloadUrl =
-      //   "https://samplefile.com/static/samples/document/txt/txt_sample_file_50KB.txt";
+      const contentDispositionDownloadUrlCors =
+        "https://samplefile.com/static/samples/document/txt/txt_sample_file_50KB.txt";
       const contentDispositionDownloadUrl =
         "https://raw.githubusercontent.com/JackShannon/1000-most-common-words/refs/heads/master/1000-common-english-words.txt";
       const githubBase64ContentUrl =
@@ -434,6 +445,32 @@
       async function fetchWithContentDisposition() {
         try {
           const response = await fetch(contentDispositionDownloadUrl);
+          if (!response.ok) {
+            throw new Error(
+              "Failed to fetch file with Content-Disposition. Status: " +
+                response.status
+            );
+          }
+
+          const blob = await response.blob();
+          const objectUrl = URL.createObjectURL(blob);
+
+          const tempLink = document.createElement("a");
+          tempLink.href = objectUrl;
+          tempLink.download = "content-disposition-example.txt";
+          document.body.appendChild(tempLink);
+          tempLink.click();
+          document.body.removeChild(tempLink);
+
+          URL.revokeObjectURL(objectUrl);
+        } catch (error) {
+          console.error("Error during fetch with Content-Disposition:", error);
+        }
+      }
+
+      async function fetchWithContentDispositionCors() {
+        try {
+          const response = await fetch(contentDispositionDownloadUrlCors);
           if (!response.ok) {
             throw new Error(
               "Failed to fetch file with Content-Disposition. Status: " +
