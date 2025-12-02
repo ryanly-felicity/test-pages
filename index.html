@@ -242,17 +242,6 @@
             </button>
           </div>
           <div class="download-card">
-            <h3>Hidden iframe download</h3>
-            <p>
-              Sets the <code>src</code> of a hidden iframe to a file URL to
-              trigger a background download.
-            </p>
-            <button type="button" onclick="triggerIframeDownload()">
-              Trigger iframe download
-            </button>
-            <iframe id="hiddenDownloadFrame" style="display: none"></iframe>
-          </div>
-          <div class="download-card">
             <h3>Fetch with Content-Disposition header</h3>
             <p>
               Uses <code>fetch</code> to request a resource that includes a
@@ -390,8 +379,10 @@
       // --- Download scenario helpers ---
       const remoteDownloadUrl =
         "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf";
+      // const contentDispositionDownloadUrl =
+      //   "https://samplefile.com/static/samples/document/txt/txt_sample_file_50KB.txt";
       const contentDispositionDownloadUrl =
-        "https://httpbin.org/response-headers?Content-Disposition=attachment%3B%20filename%3D%22content-disposition-example.txt%22&Content-Type=text/plain";
+        "https://raw.githubusercontent.com/JackShannon/1000-most-common-words/refs/heads/master/1000-common-english-words.txt";
       const githubBase64ContentUrl =
         "https://api.github.com/repos/py-pdf/sample-files/contents/001-trivial/minimal-document.pdf";
 
@@ -437,7 +428,7 @@
           return;
         }
 
-        iframe.src = remoteDownloadUrl;
+        iframe.src = contentDispositionDownloadUrl;
       }
 
       async function fetchWithContentDisposition() {
@@ -468,7 +459,7 @@
 
       function triggerXHRDownload() {
         const xhr = new XMLHttpRequest();
-        xhr.open("GET", remoteDownloadUrl, true);
+        xhr.open("GET", contentDispositionDownloadUrl, true);
         xhr.responseType = "blob";
 
         xhr.onload = function () {
