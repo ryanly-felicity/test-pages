@@ -356,6 +356,73 @@
         </div>
       </div>
 
+      <div class="download-section">
+        <h2>Print Button Scenarios</h2>
+        <p>
+          Each button builds a small PDF report in JavaScript and opens it as a
+          Blob in a new tab. The Blob uses
+          <code>application/octet-stream</code>, so Chrome downloads it instead
+          of showing its PDF viewer: the new tab shows <code>about:blank</code>,
+          closes, and the download starts.
+        </p>
+        <div class="download-grid">
+          <div class="download-card">
+            <h3>Print (navigate an about:blank tab)</h3>
+            <p>
+              Opens an empty tab, then points it at the Blob URL. The Blob
+              belongs to this page and is revoked after a minute.
+            </p>
+            <p><strong>Download File:</strong> captures the report.</p>
+            <button type="button" onclick="printByNavigatingBlankTab()">
+              Print
+            </button>
+          </div>
+          <div class="download-card">
+            <h3>Print (open the Blob URL directly)</h3>
+            <p>
+              Calls <code>window.open(blobUrl)</code>. The Blob belongs to this
+              page and is revoked after a minute.
+            </p>
+            <p><strong>Download File:</strong> captures the report.</p>
+            <button type="button" onclick="printByOpeningBlobUrl()">
+              Print
+            </button>
+          </div>
+          <div class="download-card">
+            <h3>Print (Blob revoked immediately)</h3>
+            <p>
+              Same as the first card, but revokes the Blob URL right after
+              opening the tab. Chrome still downloads the file.
+            </p>
+            <p>
+              <strong>Download File:</strong> known limit. The Blob is gone
+              before the step can read it, so the step times out and the file
+              stays in Downloads.
+            </p>
+            <button type="button" onclick="printAndRevokeImmediately()">
+              Print
+            </button>
+          </div>
+          <div class="download-card">
+            <h3>Print (Blob created in the new tab)</h3>
+            <p>
+              Creates the Blob with the new tab's own
+              <code>URL.createObjectURL</code>. Closing the tab destroys the
+              Blob.
+            </p>
+            <p>
+              <strong>Download File:</strong> depends on timing. The step
+              captures the report only if it reads the Blob before Chrome closes
+              the tab. Otherwise the step times out and the file stays in
+              Downloads.
+            </p>
+            <button type="button" onclick="printWithBlobFromNewTab()">
+              Print
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="description">
         <h2>File Upload Metadata Test</h2>
         <p>
@@ -606,6 +673,112 @@
 
       function triggerLocationReplaceDownload() {
         window.location.replace(remoteDownloadUrl);
+      }
+
+      // --- Print button scenarios ---
+      const printBlobType = "application/octet-stream";
+      const printBlobRevokeDelayMs = 60000;
+
+      function escapePdfText(text) {
+        return text.replace(/[\\()]/g, (character) => "\\" + character);
+      }
+
+      // Builds a one-page PDF. Every character is ASCII, so string lengths
+      // equal byte offsets in the cross-reference table.
+      function buildPrintReportPdf() {
+        const reportText = escapePdfText(
+          "Print report generated at " + new Date().toISOString(),
+        );
+        const contentStream =
+          "BT /F1 18 Tf 72 720 Td (" + reportText + ") Tj ET";
+        const objectBodies = [
+          "<< /Type /Catalog /Pages 2 0 R >>",
+          "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+          "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
+            "/Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+          "<< /Length " +
+            contentStream.length +
+            " >>\nstream\n" +
+            contentStream +
+            "\nendstream",
+          "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        ];
+
+        let pdf = "%PDF-1.4\n";
+        const objectOffsets = objectBodies.map((objectBody, objectIndex) => {
+          const objectOffset = pdf.length;
+          pdf += objectIndex + 1 + " 0 obj\n" + objectBody + "\nendobj\n";
+          return objectOffset;
+        });
+
+        const crossReferenceOffset = pdf.length;
+        pdf += "xref\n0 " + (objectBodies.length + 1) + "\n";
+        pdf += "0000000000 65535 f \n";
+        objectOffsets.forEach((objectOffset) => {
+          pdf += String(objectOffset).padStart(10, "0") + " 00000 n \n";
+        });
+        pdf +=
+          "trailer\n<< /Size " +
+          (objectBodies.length + 1) +
+          " /Root 1 0 R >>\nstartxref\n" +
+          crossReferenceOffset +
+          "\n%%EOF\n";
+
+        return pdf;
+      }
+
+      function createPrintBlobUrl(urlApi, BlobConstructor) {
+        const reportBlob = new BlobConstructor([buildPrintReportPdf()], {
+          type: printBlobType,
+        });
+        return urlApi.createObjectURL(reportBlob);
+      }
+
+      function printByNavigatingBlankTab() {
+        const objectUrl = createPrintBlobUrl(URL, Blob);
+        const printTab = window.open("", "_blank");
+        if (!printTab) {
+          console.error("Print tab was blocked");
+          return;
+        }
+
+        printTab.location.href = objectUrl;
+        setTimeout(
+          () => URL.revokeObjectURL(objectUrl),
+          printBlobRevokeDelayMs,
+        );
+      }
+
+      function printByOpeningBlobUrl() {
+        const objectUrl = createPrintBlobUrl(URL, Blob);
+        window.open(objectUrl, "_blank");
+        setTimeout(
+          () => URL.revokeObjectURL(objectUrl),
+          printBlobRevokeDelayMs,
+        );
+      }
+
+      function printAndRevokeImmediately() {
+        const objectUrl = createPrintBlobUrl(URL, Blob);
+        const printTab = window.open("", "_blank");
+        if (!printTab) {
+          console.error("Print tab was blocked");
+          return;
+        }
+
+        printTab.location.href = objectUrl;
+        URL.revokeObjectURL(objectUrl);
+      }
+
+      function printWithBlobFromNewTab() {
+        const printTab = window.open("", "_blank");
+        if (!printTab) {
+          console.error("Print tab was blocked");
+          return;
+        }
+
+        const objectUrl = createPrintBlobUrl(printTab.URL, printTab.Blob);
+        printTab.location.href = objectUrl;
       }
 
       document.addEventListener("DOMContentLoaded", function () {
