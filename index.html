@@ -449,6 +449,18 @@
               Print
             </button>
           </div>
+          <div class="download-card">
+            <h3>Print (data: URL in a new tab)</h3>
+            <p>
+              Opens an empty tab, then points it at a
+              <code>data:application/octet-stream</code> URL holding the report,
+              and closes the tab right after the download starts. Chrome only
+              allows this for files it downloads rather than displays, and only
+              up to 2 MB.
+            </p>
+            <p><strong>Download File:</strong> captures the report.</p>
+            <button type="button" onclick="printWithDataUrl()">Print</button>
+          </div>
         </div>
       </div>
 
@@ -836,6 +848,18 @@
 
         const objectUrl = createPrintBlobUrl(printTab.URL, printTab.Blob);
         printTab.location.href = objectUrl;
+        setTimeout(() => printTab.close(), printTabCloseDelayMs);
+      }
+
+      function printWithDataUrl() {
+        const printTab = window.open("", "_blank");
+        if (!printTab) {
+          console.error("Print tab was blocked");
+          return;
+        }
+
+        printTab.location.href =
+          "data:" + printBlobType + ";base64," + btoa(buildPrintReportPdf());
         setTimeout(() => printTab.close(), printTabCloseDelayMs);
       }
 
